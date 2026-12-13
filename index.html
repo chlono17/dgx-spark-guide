@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DGX Spark 新手操作手冊</title>
+<meta name="description" content="少打終端機，也能用好一台 DGX Spark：官方圖形介面操作流程、截圖與可下載的腳本。2026-11 實測。">
+<style>
+  /* 設計原則：陰影取代實線框、標題收緊字距、內文限制行長、只用一個強調色、不用 emoji */
+  :root{
+    --bg:#FAFAF7; --surface:#FFFFFF; --ink:#1C231E; --muted:#66716A;
+    --accent:#3D7A00; --accent-soft:#EEF6E2; --mark:#D3EBB0; --warn:#FFF4D6; --warn-ink:#5A4300;
+    --ring:rgba(28,35,30,.09);
+    --shadow:0 0 0 1px var(--ring),0 1px 2px rgba(28,35,30,.04),0 6px 20px -8px rgba(28,35,30,.12);
+    --radius:14px;
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  body{overflow:hidden}
+  .deck{position:relative;height:100dvh}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;
+    padding:clamp(24px,4vw,56px) clamp(16px,5vw,80px) 76px;overflow-y:auto}
+  .slide.active{display:flex}
+  .inner{width:100%;max-width:1180px;margin:auto}
+  .kicker{font-size:clamp(12px,1.2vw,14px);color:var(--accent);font-weight:700;letter-spacing:.06em;margin-bottom:10px;font-family:var(--mono)}
+  h1{font-size:clamp(34px,5.2vw,64px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;font-weight:800}
+  h2{font-size:clamp(24px,3.2vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+  h3{font-size:clamp(16px,1.6vw,20px);line-height:1.35;margin:0 0 6px;font-weight:700}
+  p,li{font-size:clamp(15px,1.55vw,19px);line-height:1.6;margin:0 0 6px;max-width:65ch}
+  ul{padding-left:1.1em;margin:0}
+  li::marker{color:var(--accent)}
+  .lead{font-size:clamp(17px,1.9vw,23px);color:var(--muted);margin-bottom:22px}
+  .en{color:var(--muted);font-size:.84em;font-weight:400}
+  .hl{background:linear-gradient(transparent 62%,var(--mark) 62%);font-weight:700}
+  .num{display:block;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.06em;margin-bottom:8px;font-family:var(--mono)}
+  .big{font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-.02em;color:var(--accent);line-height:1.05;margin-bottom:10px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  @media (max-width:760px){.g2,.g3,.g4,.g12{grid-template-columns:1fr}}
+  .card{background:var(--surface);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+  .card.soft{background:var(--accent-soft);box-shadow:none}
+  .card.warn{background:var(--warn);box-shadow:none}
+  .card.warn p,.card.warn h3{color:var(--warn-ink)}
+  .note{font-size:clamp(13px,1.3vw,15px);color:var(--muted);margin-top:14px}
+  table{border-collapse:collapse;width:100%;background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  th,td{border-bottom:1px solid var(--ring);padding:10px 12px;text-align:left;font-size:clamp(13px,1.4vw,17px);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  th{font-weight:700}
+  td.new,th.new{background:var(--accent-soft)}
+  .tablewrap{overflow-x:auto}
+  code{background:#EEF1EA;border-radius:6px;padding:1px 6px;font-size:.9em;font-family:var(--mono);word-break:break-all}
+  /* 截圖 */
+  figure{margin:0}
+  .shot{display:block;width:100%;height:auto;border-radius:10px;box-shadow:var(--shadow);background:#1e1e1e}
+  figcaption{font-size:clamp(13px,1.35vw,16px);color:var(--ink);margin-top:10px;line-height:1.55}
+  figcaption b.n{color:var(--accent);font-family:var(--mono);margin-right:4px}
+  .redkey{color:#C4261F;font-weight:700}
+  .take{border-left:4px solid var(--accent);padding-left:14px;margin-top:16px}
+  /* 程式碼區塊 */
+  .code{position:relative;background:#161B18;color:#E6EDE8;border-radius:12px;box-shadow:var(--shadow);margin:0 0 12px}
+  .code pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:clamp(12px,1.2vw,14.5px);line-height:1.6}
+  .code .c{color:#8FA396}
+  .code .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 0 18px;font-size:12px;color:#8FA396;font-family:var(--mono)}
+  .copy{border:0;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;background:#2A332D;color:#E6EDE8}
+  .copy.done{background:var(--accent);color:#fff}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;font-family:var(--mono)}
+  .tag.ro{background:#E5EEF8;color:#1F4E7A}
+  .tag.rw{background:#FBE9E3;color:#8A2E12}
+  .dl{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:14px}
+  button{transition:transform 140ms var(--ease-out),background-color 150ms var(--ease-out)}
+  button:active{transform:scale(.97)}
+  /* 全貌圖 */
+  .flow{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,3fr);gap:14px;align-items:stretch}
+  .arrow{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:28px;font-weight:800}
+  .spark{border-radius:18px;padding:16px;background:var(--accent-soft)}
+  .hub{background:var(--accent);color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px}
+  .hub h3,.hub p{color:#fff}
+  @media (max-width:760px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+  a{color:var(--accent);text-underline-offset:2px}
+  .cover .inner{max-width:900px}
+  .cover .rule{width:48px;height:4px;border-radius:2px;background:var(--accent);margin:0 0 28px}
+  .cover .meta{color:var(--muted);font-size:clamp(14px,1.5vw,17px)}
+  .src{position:fixed;left:16px;bottom:18px;right:190px;font-size:clamp(11px,1.15vw,13px);color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav{position:fixed;right:16px;bottom:12px;display:flex;gap:8px;align-items:center}
+  .nav button{width:40px;height:40px;border-radius:50%;border:0;box-shadow:var(--shadow);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer}
+  .nav .count{font-size:13px;color:var(--muted);min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+  .progress{position:fixed;left:0;top:0;height:3px;background:var(--accent);transition:width 200ms var(--ease-out)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:760px){.slide{padding:20px 16px 66px}.card{padding:13px 15px}.grid{gap:10px}.src{right:150px}}
+  /* 列印／存成 PDF：每頁一張投影片，圖片與程式碼都印出來 */
+  @page{size:A4 landscape;margin:12mm}
+  @media print{
+    html,body{height:auto;overflow:visible;background:#fff}
+    .deck{height:auto}
+    .slide{display:flex!important;position:relative;inset:auto;overflow:visible;padding:0;min-height:auto;break-after:page;page-break-after:always}
+    .slide:last-child{break-after:auto}
+    .nav,.progress,.copy,.src{display:none}
+    .code pre{white-space:pre-wrap;word-break:break-all}
+    .shot,.card,table,.code{break-inside:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="deck" id="deck">
+
+<!-- 1 封面 -->
+<section class="slide cover" data-src="">
+  <div class="inner">
+    <div class="rule"></div>
+    <div class="kicker">DGX SPARK · 新手實測操作手冊 · 2026-12</div>
+    <h1>少打終端機，<br>也能用好一台 DGX Spark</h1>
+    <p class="lead">開模型、跑 agent、給整組人用，大部分步驟都有官方圖形介面；終端機還是少不了，但從主角變成配角。</p>
+    <p class="meta">陳楚翊（chuYi）｜長庚大學｜實測期間 2026-10-23～11-19</p>
+    <p class="note">按方向鍵或左右滑動翻頁。要存成 PDF：瀏覽器「列印 → 另存為 PDF」，每頁一張，圖片和程式碼都會印出來。</p>
+  </div>
+</section>
+
+<!-- 2 結論 -->
+<section class="slide" data-src="實測：DGX Spark 單人專用（11/17 重置後），模型 Qwen3.8 27B NVFP4">
+  <div class="inner">
+    <div class="kicker">一句話結論</div>
+    <h2>這台的特別之處不在硬體，而在一套開箱就能用的軟體</h2>
+    <div class="grid g3">
+      <div class="card"><div class="big">1 個選單</div><h3>NVIDIA Sync 管全部</h3><p>連線、開模型、開 OpenCode、Workbench、監控，都從同一個選單點開。</p></div>
+      <div class="card"><div class="big">5 / 5</div><h3>課程環境健康檢查全過</h3><p>AI Workbench 的 agent 課程改成全本地後，5 項端點檢查全部通過。</p></div>
+      <div class="card soft"><div class="big">配角</div><h3>終端機退到後台</h3><p>容器管理、安裝、權限還是要打 docker 等指令；日常操作都有圖形介面。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 操作客群 -->
+<section class="slide" data-src="我的結論：Hermes 對新手最好操作；OpenCode 適合想動手微調的人">
+  <div class="inner">
+    <div class="kicker">操作客群</div>
+    <h2>四種操作者，各有自己的入口</h2>
+    <div class="tablewrap"><table>
+      <tr><th>操作者</th><th>會做什麼</th><th>入口</th><th class="new">要用終端機嗎</th></tr>
+      <tr><td><b>一般使用者</b>（老師、行政、學生）</td><td>問問題、查知識庫、用 IT 小幫手</td><td>Open WebUI 網頁</td><td class="new">不用</td></tr>
+      <tr><td><b>學員、新手開發者</b></td><td>照課程一步步做 agent 練習</td><td>AI Workbench＋JupyterLab</td><td class="new">不用</td></tr>
+      <tr><td><b>想要「AI 員工」的人</b></td><td>交代任務給常駐 agent，最好上手</td><td>Hermes Agent</td><td class="new">安裝時一次</td></tr>
+      <tr><td><b>想微調、改設定的人</b></td><td>改權限、provider、prompt、Compose</td><td>OpenCode、設定檔</td><td class="new">常用</td></tr>
+      <tr><td><b>管理者（一人）</b></td><td>開模型、發 API key、加按鈕</td><td>NVIDIA Sync</td><td class="new">要（docker、安裝、權限）</td></tr>
+    </table></div>
+    <p class="note">終端機的工作集中在管理者一個人身上；其他人都從網頁進來。</p>
+  </div>
+</section>
+
+<!-- 4 前後對比 -->
+<section class="slide" data-src="10 月是重置前的共用機（10/23～10/30 累積 74 條踩坑）；11/17 重置後改走官方 GUI">
+  <div class="inner">
+    <div class="kicker">前後對比</div>
+    <h2>同一件事：10 月要打指令，11 月點幾下就好</h2>
+    <div class="tablewrap"><table>
+      <tr><th>要做的事</th><th>10 月：照 playbook 手動做</th><th class="new">11 月：官方圖形介面</th></tr>
+      <tr><td><b>開模型</b></td><td>clone repo、pull 映像、在 tmux 跑腳本</td><td class="new">Sync → Models → Start Model</td></tr>
+      <tr><td><b>讓其他工具連模型</b></td><td>自己架 socat 轉送</td><td class="new">Network access 切 LAN，產生 API key</td></tr>
+      <tr><td><b>接 coding agent</b></td><td>手寫 opencode.json</td><td class="new">按 Launch OpenCode</td></tr>
+      <tr><td><b>從 repo 起專案</b></td><td>nvwb-cli 指令列</td><td class="new">Workbench：Clone → Start</td></tr>
+      <tr><td><b>填 API key</b></td><td>終端機 read -s 輸入</td><td class="new">Secrets Manager 網頁表單</td></tr>
+      <tr><td><b>看 GPU 和記憶體</b></td><td>nvidia-smi、free -h</td><td class="new">Resource Monitor</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- 5 全貌 -->
+<section class="slide" data-src="四個工具連到同一個 vLLM 端點，模型只開一份">
+  <div class="inner">
+    <div class="kicker">全貌</div>
+    <h2>一個模型，所有工具共用</h2>
+    <div class="flow">
+      <div class="card"><span class="num">管理者的 Mac</span><h3>NVIDIA Sync</h3><p>自動建好連線通道，把 Spark 上的網頁轉到本機。模型、App、自訂按鈕都在同一個選單。</p></div>
+      <div class="arrow">→</div>
+      <div class="spark">
+        <div class="hub"><h3>Model Launcher：vLLM＋Qwen3.8 27B NVFP4</h3><p><code style="background:rgba(255,255,255,.18);color:#fff">:18765/v1</code> · context 262K · 切 LAN 後用 API key 保護</p></div>
+        <div class="grid g4">
+          <div class="card"><span class="num">想微調的人</span><h3>OpenCode</h3><p>一鍵開，已接好本地模型</p></div>
+          <div class="card"><span class="num">學員</span><h3>AI Workbench</h3><p>Compose 起本地 embed、rerank、gateway</p></div>
+          <div class="card"><span class="num">一般使用者</span><h3>Open WebUI</h3><p>知識庫、skills、工具</p></div>
+          <div class="card"><span class="num">要 AI 員工的人</span><h3>Hermes Agent</h3><p>背景常駐，接進 Open WebUI</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Sync -->
+<section class="slide" data-src="實測 11/17｜紅框＝這一步要看的地方">
+  <div class="inner">
+    <div class="kicker">STEP 1 · NVIDIA SYNC</div>
+    <h2>Sync 選單就是控制台</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.55fr) minmax(0,1.5fr);align-items:start">
+      <div>
+        <ul>
+          <li><b>Apps</b>：一鍵開 DGX Dashboard、Resource Monitor、AI Workbench、Terminal、VS Code</li>
+          <li><b>Models</b>：直接看到模型狀態和 vLLM 位址</li>
+          <li><b>Custom</b>：任何啟動腳本都能變成按鈕（我們用它開 Open WebUI，見 STEP 7）</li>
+          <li>右圖 Resource Monitor：CPU、統一記憶體、GPU、溫度、功耗</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/sync-tray.webp" alt="NVIDIA Sync 選單，紅框標出 Apps、Models、Custom 三區" loading="lazy">
+      <img class="shot" src="img/monitor.webp" alt="Resource Monitor：CPU、統一記憶體、GPU 使用率與溫度功耗" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- 7 Model Launcher -->
+<section class="slide" data-src="實測 11/17：Model Launcher 用的映像是 eugr/spark-vllm（官方文件寫明的組合）">
+  <div class="inner">
+    <div class="kicker">STEP 2 · MODEL LAUNCHER</div>
+    <h2>開模型：選官方推薦的那張卡，按 Start</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)">
+      <figure><img class="shot" src="img/launcher-card.webp" alt="Qwen3.8 27B NVFP4 推薦卡，紅框標出 Configure 與 Recommended for 128 GB Spark" loading="lazy">
+        <figcaption><b class="n">①</b>推薦卡標明適合 128 GB Spark。按 <b>Configure</b> 只會下載、不會啟動</figcaption></figure>
+      <figure><img class="shot" src="img/launcher-running.webp" alt="模型 Running，紅框標出狀態與端點" loading="lazy">
+        <figcaption><b class="n">②</b>Start Model 後變成 <b>Running</b>，給出端點 <code>:18765/v1</code></figcaption></figure>
+    </div>
+    <p class="take">不用選映像、不用寫 vLLM 參數。注意：第一次啟動要現場編譯，11/17 從按下 Start 到可用花了約 3 小時。</p>
+  </div>
+</section>
+
+<!-- 8 LAN -->
+<section class="slide" data-src="實測 11/18">
+  <div class="inner">
+    <div class="kicker">STEP 3 · NETWORK ACCESS</div>
+    <h2>讓其他工具連進來：切到 LAN</h2>
+    <div class="grid g12" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start">
+      <div>
+        <p>預設只有本機（Localhost）能用。Workbench、Open WebUI 這些<b>容器</b>要連模型，就把 Network access 切到 <b>LAN</b>。</p>
+        <p>切換後會出現 <b>Generate API Key</b>，用 key 擋住區網上的其他人。</p>
+        <div class="card warn" style="margin-top:14px"><h3>新手坑</h3><p>模型開著時切換會卡在 Switching。正確順序：停模型 → 切 LAN → 再啟動。</p></div>
+      </div>
+      <img class="shot" src="img/launcher-lan.webp" alt="Network access 切到 LAN，紅框標出 LAN 開關與 Generate API Key" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- 9 OpenCode -->
+<section class="slide" data-src="實測 11/18：Sync 開的 OpenCode 只列出本地模型，讀 /proc 也不會被擋">
+  <div class="inner">
+    <div class="kicker">STEP 4 · OPENCODE ＋ 官方 SKILL</div>
+    <h2>按 Launch OpenCode，agent 自己查懂這台機器</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+      <figure><img class="shot" src="img/opencode-prompt.webp" alt="OpenCode 網頁版，紅框標出提問與本地模型" loading="lazy">
+        <figcaption><b class="n">①</b>網頁版直接打開，模型已選好本地的 Qwen3.8 27B。請它「查 CPU、記憶體、GPU 規格，不要修改任何東西」</figcaption></figure>
+      <figure><img class="shot" src="img/opencode-skill.webp" alt="OpenCode 載入 Dgx-Spark-Skills 並執行 identify-spark-system.py" loading="lazy">
+        <figcaption><b class="n">②</b>自動載入官方 <code>dgx-spark-skills</code>，跑官方的硬體辨識腳本</figcaption></figure>
+    </div>
+    <p class="take">官方 skill 讓 agent 認識硬體，不用人先教。OpenCode 的權限和 provider 都寫在設定檔，適合想微調的人。</p>
+  </div>
+</section>
+
+<!-- 10 Workbench -->
+<section class="slide" data-src="實測 11/17～18｜課程 repo：brevdev/workshop-build-an-agent，本地化版在 chlono17 的 fork（local-spark 分支）">
+  <div class="inner">
+    <div class="kicker">STEP 5 · AI WORKBENCH</div>
+    <h2>從 GitHub repo 到服務跑起來，全在桌面程式裡</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)">
+      <figure><img class="shot" src="img/wb-clone.webp" alt="Clone Project 對話框，紅框標出 Repository URL" loading="lazy">
+        <figcaption><b class="n">①</b>Clone Project：貼上 repo 網址，路徑自動帶好</figcaption></figure>
+      <figure><img class="shot" src="img/wb-compose.webp" alt="Compose 三個本地服務 Running" loading="lazy">
+        <figcaption><b class="n">②</b>Compose 按 Start：embed、rerank、gateway 三個本地服務都是 Running</figcaption></figure>
+    </div>
+    <div class="card warn" style="margin-top:14px"><h3>先裝 Workbench，再開模型</h3><p>Workbench 安裝程式會重啟 Docker，正在跑的模型容器會被停掉（11/17 實際發生）。第一次建置課程環境約 1 小時 50 分鐘。</p></div>
+  </div>
+</section>
+
+<!-- 11 課程 -->
+<section class="slide" data-src="實測 11/18">
+  <div class="inner">
+    <div class="kicker">STEP 6 · 學員的課程環境</div>
+    <h2>學員只看到網頁：課程、表單、筆記本</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)">
+      <figure><img class="shot" src="img/wb-launcher.webp" alt="JupyterLab 啟動器，紅框標出課程模組與工具按鈕" loading="lazy">
+        <figcaption><b class="n">①</b>啟動器列出 7 個課程模組，以及 Secrets Manager、Workshop Health 按鈕</figcaption></figure>
+      <figure><img class="shot" src="img/wb-secrets.webp" alt="Secrets Manager 表單，紅框標出 key 欄位" loading="lazy">
+        <figcaption><b class="n">②</b>Secrets Manager：在表單填 key，不必進終端機</figcaption></figure>
+    </div>
+    <p class="take">本地化後只需要 Spark Model Key 一把；Workshop Health 5/5 通過，學員從空白筆記本寫出工具呼叫迴圈。</p>
+  </div>
+</section>
+
+<!-- 12 Open WebUI -->
+<section class="slide" data-src="實測 11/18｜Open WebUI 0.13.4">
+  <div class="inner">
+    <div class="kicker">STEP 7 · OPEN WEBUI</div>
+    <h2>給全組人的入口：一個按鈕開出聊天網頁</h2>
+    <div class="grid g2">
+      <figure><img class="shot" src="img/owui-custom.webp" alt="Sync 的 Add Custom，紅框標出名稱、埠與啟動腳本" loading="lazy">
+        <figcaption><b class="n">①</b>Sync → Custom → Add New：名稱 Open WebUI、埠 12000、貼上啟動腳本（下一頁），只要做一次</figcaption></figure>
+      <figure><img class="shot" src="img/owui-conn.webp" alt="Open WebUI 新增連線，紅框標出 host.docker.internal:18765/v1" loading="lazy">
+        <figcaption><b class="n">②</b>Admin Settings → Connections 填 <code>http://host.docker.internal:18765/v1</code> 和 LAN key</figcaption></figure>
+    </div>
+    <p class="take">再加上知識庫、官方 dgx-spark-skills 和庫存工具，「IT 小幫手」測試 5/5。記得關掉預設的 api.openai.com 連線。</p>
+  </div>
+</section>
+
+<!-- 13 程式：Open WebUI 腳本 -->
+<section class="slide" data-src="官方 playbook nvidia/open-webui 的 Step 4 腳本，改三處">
+  <div class="inner">
+    <div class="kicker">程式 1 · OPEN WEBUI 一鍵啟動腳本</div>
+    <h2>貼進 Sync Custom 的那段 bash</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start">
+      <div>
+        <p>來自 NVIDIA 官方 playbook，我改了三處：</p>
+        <ul>
+          <li>映像用 <code>open-webui:main</code>，不含 Ollama，直接用 Sync 已經在跑的 27B</li>
+          <li>不加 <code>--gpus=all</code>，GPU 留給 vLLM</li>
+          <li>加 <code>--add-host host.docker.internal:host-gateway</code>，容器才連得到主機的 :18765</li>
+        </ul>
+        <p class="note">模型網址和 key 不寫進腳本，第一次開啟後在網頁填。</p>
+        <p><a class="dl" href="scripts/open-webui-launch.sh" download>下載完整腳本</a></p>
+      </div>
+      <div class="code"><div class="bar"><span>open-webui-launch.sh（重點段落）</span><button class="copy">複製</button></div><pre><span class="c"># 已經在跑：什麼都不做；停過：重新啟動；第一次：建立容器</span>
+if [ -n "$(docker ps -q --filter "name=^${NAME}$" --filter "status=running")" ]; then
+  echo "Container ${NAME} is already running."
+elif [ -n "$(docker ps -aq --filter "name=^${NAME}$")" ]; then
+  docker start "${NAME}" &gt;/dev/null
+else
+  docker run -d -p 12000:8080 \
+    --add-host host.docker.internal:host-gateway \
+    -e ENABLE_OLLAMA_API=false \
+    -v open-webui:/app/backend/data \
+    --name "${NAME}" "${IMAGE}" &gt;/dev/null
+fi
+<span class="c"># 讓 Sync 一直看到這個程式在跑；按 Sync 的 × 時停掉容器</span>
+while :; do sleep 86400; done</pre></div>
+    </div>
+    <p class="note">回滾：Sync 裡按 × 會停掉容器，資料留在 volume「open-webui」。</p>
+  </div>
+</section>
+
+<!-- 14 Hermes 畫面 -->
+<section class="slide" data-src="實測 11/19｜Hermes Agent v0.23.2">
+  <div class="inner">
+    <div class="kicker">STEP 8 · HERMES AGENT</div>
+    <h2>最好上手的 AI 員工，但安裝還在終端機</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start">
+      <div>
+        <p>裝好後在背景常駐、開機自動啟動，還能接進 Open WebUI（設成管理員專用模型）。對新手來說，<b>Hermes 比 OpenCode 好操作</b>。</p>
+        <p>安裝精靈是文字介面，紅框是兩個一定要改的地方：</p>
+        <ul>
+          <li>Provider：預設是雲端的 Nous Portal，要選 <b>Custom endpoint</b>，填 <code>http://localhost:18765/v1</code></li>
+          <li>Terminal backend 選 <b>Docker</b>，指令在隔離容器裡跑</li>
+        </ul>
+      </div>
+      <div class="grid">
+        <img class="shot" src="img/hermes-provider.webp" alt="Hermes 精靈：紅框標出 Nous Portal 預設說明與本地 API base URL" loading="lazy">
+        <img class="shot" src="img/hermes-backend.webp" alt="Hermes 精靈：紅框標出 Docker/Podman terminal backend" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 程式：Hermes -->
+<section class="slide" data-src="Hermes 官方文件（API server）、Open WebUI 官方文件（connect an agent）；實測 11/19">
+  <div class="inner">
+    <div class="kicker">程式 2 · HERMES 安裝並接上 OPEN WEBUI</div>
+    <h2>四行指令：安裝、開 API、重啟、取 key</h2>
+    <div class="code"><div class="bar"><span>在 Spark 的終端機執行（Sync → Terminal）</span><button class="copy">複製</button></div><pre><span class="c"># 1. 官方安裝程式；跑完進入設定精靈（選項見上一頁）</span>
+curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+
+<span class="c"># 2. 開 API server：只綁在 docker0，區網連不到；會先備份 ~/.hermes/.env</span>
+bash hermes-api-server-setup.sh
+
+<span class="c"># 3. 重啟背景服務，讓設定生效</span>
+systemctl --user restart hermes-gateway
+
+<span class="c"># 4. 取出 key，貼到 Open WebUI 的 Connections（不要截圖、不要貼進聊天）</span>
+grep '^API_SERVER_KEY=' ~/.hermes/.env | cut -d= -f2</pre></div>
+    <div class="grid g2">
+      <div class="card"><h3>Open WebUI 這邊</h3><p>Connections 新增 <code>http://host.docker.internal:8642/v1</code>；模型設成 Private（Hermes 能在 Spark 上下指令）。網頁聊天要<b>關掉這個模型的內建工具</b>，否則出現 <code>No user message found</code>。</p></div>
+      <div class="card"><h3>回滾</h3><p><code>systemctl --user disable --now hermes-gateway</code>；API 設定用 <code>~/.hermes/.env.bak-時間</code> 蓋回去。</p><p><a class="dl" href="scripts/hermes-api-server-setup.sh" download>下載 hermes-api-server-setup.sh</a></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 程式：管理者指令 -->
+<section class="slide" data-src="實測 11/17～19 的指令紀錄（帳號名稱改成 $USER）">
+  <div class="inner">
+    <div class="kicker">程式 3 · 管理者還要打的指令</div>
+    <h2>終端機還少不了的地方</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="code"><div class="bar"><span><span class="tag ro">唯讀</span>檢查狀態</span><button class="copy">複製</button></div><pre><span class="c"># 帳號在不在 docker 群組</span>
+id | grep -o docker
+<span class="c"># 所有容器和狀態</span>
+docker ps -a --format '{{.Names}}\t{{.Status}}'
+<span class="c"># 模型端點有沒有回應（Localhost 模式）</span>
+curl -s http://127.0.0.1:18765/v1/models
+<span class="c"># 看 vLLM 的 log（容器名稱用上一行查）</span>
+docker logs --tail 30 &lt;容器名稱&gt;
+<span class="c"># Workbench 介面的建置進度不動時，看真正的進度</span>
+tail -c 400 ~/.nvwb/project-runtime-info/&lt;專案&gt;/build-output.*</pre></div>
+      <div class="code"><div class="bar"><span><span class="tag rw">會改變狀態</span>權限</span><button class="copy">複製</button></div><pre><span class="c"># 加入 docker 群組（登出再登入才生效）</span>
+<span class="c"># 回滾：sudo gpasswd -d "$USER" docker</span>
+sudo usermod -aG docker "$USER"
+
+<span class="c"># 背景服務（例如 Hermes）還是拿不到新群組時：</span>
+<span class="c"># 重啟這個帳號的 systemd 使用者服務</span>
+<span class="c"># 11/19 實測：vLLM 和其他容器不受影響</span>
+sudo systemctl restart "user@$(id -u).service"</pre></div>
+    </div>
+    <p class="note">為什麼要加群組：從 SSH 設定檔帶進 Sync 的裝置，沒有跳出 Configure Docker Group（推斷，待驗證），帳號一開始不能用 docker。</p>
+  </div>
+</section>
+
+<!-- 17 坑 -->
+<section class="slide" data-src="全部來自 11/17～11/19 的實測紀錄">
+  <div class="inner">
+    <div class="kicker">新手的坑</div>
+    <h2>GUI 也會卡住的六個地方</h2>
+    <div class="grid g3">
+      <div class="card"><span class="num">01</span><h3>先裝 Workbench，再開模型</h3><p>Workbench 安裝會重啟 Docker，正在跑的容器全部停掉。</p></div>
+      <div class="card"><span class="num">02</span><h3>切 LAN 前先停模型</h3><p>停模型 → 切 LAN → 再啟動，否則卡在 Switching。</p></div>
+      <div class="card"><span class="num">03</span><h3>Workbench 記得舊 profile</h3><p>改過 Compose profile 後會 ERROR：清空 Profiles 再按 Start。</p></div>
+      <div class="card"><span class="num">04</span><h3>精靈預設選雲端</h3><p>Hermes 的 provider 清單停在 Nous Portal，一路按 Enter 就上雲。</p></div>
+      <div class="card"><span class="num">05</span><h3>對話框點外面就關</h3><p>Open WebUI 的設定視窗點到外面會關掉，填一半的內容消失。</p></div>
+      <div class="card"><span class="num">06</span><h3>剪貼簿裡是舊的 key</h3><p>LAN key 和 Hermes key 一樣長，貼錯會出現 Invalid key。等複製指令跑完再貼。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 給廠商 -->
+<section class="slide" data-src="左欄為實測；右欄為我的判斷">
+  <div class="inner">
+    <div class="kicker">給廠商</div>
+    <h2>還沒解決的問題，和可以再做好的地方</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="card"><span class="num">還沒解決（實測）</span>
+        <ul>
+          <li>Open WebUI 預設 embedding（all-MiniLM-L6-v2）分不出中文語意</li>
+          <li>第一次啟動模型要現場編譯，約 3 小時</li>
+          <li>Workbench 介面的建置進度會停住不更新，要看 log 檔</li>
+          <li>Hermes 簡單問題要 20 秒～3 分鐘，多半花在推理</li>
+          <li>vLLM 預留大部分統一記憶體，系統記憶體壓力顯示 critical</li>
+        </ul>
+      </div>
+      <div class="card soft"><span class="num">建議（我的判斷）</span>
+        <ul>
+          <li>Hermes 安裝做成 Sync 的一鍵 App，精靈預設接 Model Launcher</li>
+          <li>Open WebUI 做成 Sync 內建 App，自動帶入模型位址和 key</li>
+          <li>中文環境預設改用多語 embedding（如 Qwen3-Embedding、bge-m3）</li>
+          <li>Workbench 安裝前提示「會重啟 Docker」；Sync 新增裝置時一定檢查 docker 群組</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 結論 -->
+<section class="slide cover" data-src="">
+  <div class="inner">
+    <div class="rule"></div>
+    <div class="kicker">結論</div>
+    <h1 style="font-size:clamp(30px,4.4vw,54px)">官方工具讓大部分操作變成點按鈕，<br>終端機留給管理者</h1>
+    <p class="lead">使用者和學員不用碰終端機；管理者仍然要會 docker 等基本指令。</p>
+  </div>
+</section>
+
+<!-- 20 參考資料 -->
+<section class="slide" data-src="">
+  <div class="inner">
+    <div class="kicker">參考資料</div>
+    <h2>來源與檔案</h2>
+    <ol>
+      <li><a href="https://github.com/NVIDIA/dgx-spark-playbooks">NVIDIA dgx-spark-playbooks</a>（open-webui、hermes-agent 等 playbook）</li>
+      <li><a href="https://github.com/NVIDIA/skills">NVIDIA skills</a>（dgx-spark-skills）</li>
+      <li>Hermes Agent 官方文件：API server；Open WebUI 官方文件：Connect an agent（Hermes）</li>
+      <li><a href="https://github.com/brevdev/workshop-build-an-agent">brevdev/workshop-build-an-agent</a>（課程原版）</li>
+      <li>作者本人 2026-10-23～11-19 的實作紀錄與截圖（帳號路徑已模糊處理）</li>
+    </ol>
+    <p class="note">腳本：<a href="scripts/open-webui-launch.sh">open-webui-launch.sh</a>、<a href="scripts/hermes-api-server-setup.sh">hermes-api-server-setup.sh</a></p>
+  </div>
+</section>
+
+</main>
+<div class="src" id="src"></div>
+<nav class="nav" aria-label="翻頁">
+  <button id="prev" aria-label="上一頁">←</button>
+  <span class="count" id="count"></span>
+  <button id="next" aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const srcBox = document.getElementById('src');
+  let cur = 0;
+  function show(i){
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === cur));
+    document.getElementById('count').textContent = (cur + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((cur + 1) / slides.length * 100) + '%';
+    srcBox.textContent = slides[cur].dataset.src || '';
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  document.getElementById('prev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = () => show(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  });
+  let x0 = null;
+  document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  // 複製按鈕：只複製程式本體
+  document.querySelectorAll('.code').forEach(box => {
+    const btn = box.querySelector('.copy');
+    btn.addEventListener('click', async () => {
+      const text = box.querySelector('pre').innerText;
+      try { await navigator.clipboard.writeText(text); btn.textContent = '已複製'; }
+      catch (e) { btn.textContent = '請手動選取'; }
+      btn.classList.add('done');
+      setTimeout(() => { btn.textContent = '複製'; btn.classList.remove('done'); }, 1600);
+    });
+  });
+
+  const start = parseInt(location.hash.slice(1), 10);
+  show(Number.isFinite(start) ? start - 1 : 0);
+</script>
+</body>
+</html>
