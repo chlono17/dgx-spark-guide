@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DGX Spark 新手操作手冊</title>
-<meta name="description" content="少打終端機，也能用好一台 DGX Spark：官方圖形介面操作流程、截圖與可下載的腳本。2026-11 實測。">
+<title>DGX Spark 使用手冊</title>
+<meta name="description" content="官方都配好了，照著按就能用的 DGX Spark：NVIDIA Sync、Model Launcher、OpenCode、AI Workbench、Open WebUI、Hermes 的操作步驟、截圖與腳本。">
 <style>
   /* 設計原則：陰影取代實線框、標題收緊字距、內文限制行長、只用一個強調色、不用 emoji */
   :root{
@@ -58,7 +58,8 @@
   code{background:#EEF1EA;border-radius:6px;padding:1px 6px;font-size:.9em;font-family:var(--mono);word-break:break-all}
   /* 截圖 */
   figure{margin:0}
-  .shot{display:block;width:100%;height:auto;border-radius:10px;box-shadow:var(--shadow);background:#1e1e1e}
+  .shot{display:block;max-width:100%;max-height:58vh;width:auto;height:auto;margin:0 auto;border-radius:10px;box-shadow:var(--shadow);background:#1e1e1e}
+  figure .shot{margin:0}
   figcaption{font-size:clamp(13px,1.35vw,16px);color:var(--ink);margin-top:10px;line-height:1.55}
   figcaption b.n{color:var(--accent);font-family:var(--mono);margin-right:4px}
   .redkey{color:#C4261F;font-weight:700}
@@ -113,211 +114,235 @@
 <div class="progress" id="progress"></div>
 <main class="deck" id="deck">
 
-<!-- 1 封面 -->
+<!-- 封面 -->
 <section class="slide cover" data-src="">
   <div class="inner">
     <div class="rule"></div>
-    <div class="kicker">DGX SPARK · 新手實測操作手冊 · 2026-12</div>
-    <h1>少打終端機，<br>也能用好一台 DGX Spark</h1>
-    <p class="lead">開模型、跑 agent、給整組人用，大部分步驟都有官方圖形介面；終端機還是少不了，但從主角變成配角。</p>
-    <p class="meta">陳楚翊（chuYi）｜長庚大學｜實測期間 2026-10-23～11-19</p>
+    <div class="kicker">DGX SPARK · 使用手冊</div>
+    <h1>官方都配好了，<br>照著按就能用的 DGX Spark</h1>
+    <p class="lead">從開模型、接 agent、建課程環境，到做一個大家都能用的聊天平台：每一步怎麼操作、要注意什麼。</p>
     <p class="note">按方向鍵或左右滑動翻頁。要存成 PDF：瀏覽器「列印 → 另存為 PDF」，每頁一張，圖片和程式碼都會印出來。</p>
   </div>
 </section>
 
-<!-- 2 結論 -->
-<section class="slide" data-src="實測：DGX Spark 單人專用（11/17 重置後），模型 Qwen3.8 27B NVFP4">
+<!-- 心得 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">一句話結論</div>
-    <h2>這台的特別之處不在硬體，而在一套開箱就能用的軟體</h2>
-    <div class="grid g3">
-      <div class="card"><div class="big">1 個選單</div><h3>NVIDIA Sync 管全部</h3><p>連線、開模型、開 OpenCode、Workbench、監控，都從同一個選單點開。</p></div>
-      <div class="card"><div class="big">5 / 5</div><h3>課程環境健康檢查全過</h3><p>AI Workbench 的 agent 課程改成全本地後，5 項端點檢查全部通過。</p></div>
-      <div class="card soft"><div class="big">配角</div><h3>終端機退到後台</h3><p>容器管理、安裝、權限還是要打 docker 等指令；日常操作都有圖形介面。</p></div>
+    <div class="kicker">心得</div>
+    <h2>這台需要一本手冊，但不用自己摸索</h2>
+    <div class="grid g2">
+      <div class="card"><span class="num">01 · 跟 Mac 比</span><p>Mac 比較便宜，但很多東西要自己選：用哪個工具、哪個模型、怎麼設定。DGX Spark 是社群會專門為它設計的機器，官方也整理好了，NVIDIA 顯示卡的加速大家也會優先優化。缺點是要用 Linux，可能比較不習慣。</p></div>
+      <div class="card"><span class="num">02 · 官方幫你準備好了</span><p>先在電腦上下載 NVIDIA Sync 和 AI Workbench，之後大部分功能都直接有選項可以按。官方不會補齊所有細節，這份手冊就是用來搭配官方資源，補上沒寫到的地方。</p></div>
+      <div class="card soft"><span class="num">03 · AI Workbench 很適合上課</span><p>可以減少使用終端機，用圖形介面載入專案，就能很快用上它配好的功能，很適合拿來上課或做教育訓練。</p></div>
+      <div class="card soft"><span class="num">04 · 一個人設計，大家一起用</span><p>這台適合由一個人開發出很多 agent 來幫忙辦公。其他人不需要懂怎麼設定，只要當使用者。想要一個大家都能操作的平台，只需要一個人來設計就好。</p></div>
     </div>
   </div>
 </section>
 
-<!-- 3 操作客群 -->
-<section class="slide" data-src="我的結論：Hermes 對新手最好操作；OpenCode 適合想動手微調的人">
+<!-- 入口 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">操作客群</div>
-    <h2>四種操作者，各有自己的入口</h2>
+    <div class="kicker">誰用哪個入口</div>
+    <h2>一個人設計，其他人從網頁進來</h2>
     <div class="tablewrap"><table>
-      <tr><th>操作者</th><th>會做什麼</th><th>入口</th><th class="new">要用終端機嗎</th></tr>
-      <tr><td><b>一般使用者</b>（老師、行政、學生）</td><td>問問題、查知識庫、用 IT 小幫手</td><td>Open WebUI 網頁</td><td class="new">不用</td></tr>
-      <tr><td><b>學員、新手開發者</b></td><td>照課程一步步做 agent 練習</td><td>AI Workbench＋JupyterLab</td><td class="new">不用</td></tr>
-      <tr><td><b>想要「AI 員工」的人</b></td><td>交代任務給常駐 agent，最好上手</td><td>Hermes Agent</td><td class="new">安裝時一次</td></tr>
-      <tr><td><b>想微調、改設定的人</b></td><td>改權限、provider、prompt、Compose</td><td>OpenCode、設定檔</td><td class="new">常用</td></tr>
-      <tr><td><b>管理者（一人）</b></td><td>開模型、發 API key、加按鈕</td><td>NVIDIA Sync</td><td class="new">要（docker、安裝、權限）</td></tr>
+      <tr><th>誰</th><th>做什麼</th><th>入口</th><th class="new">要用終端機嗎</th></tr>
+      <tr><td><b>設計的人</b>（一人）</td><td>開模型、發 key、加按鈕、做 agent</td><td>NVIDIA Sync、AI Workbench</td><td class="new">偶爾（安裝、權限、查容器）</td></tr>
+      <tr><td><b>想動手改的人</b></td><td>改權限、provider、prompt</td><td>OpenCode、設定檔</td><td class="new">常用</td></tr>
+      <tr><td><b>學員</b></td><td>照課程做練習</td><td>AI Workbench 開出的 JupyterLab</td><td class="new">不用</td></tr>
+      <tr><td><b>一般使用者</b></td><td>問問題、查資料、用部門助手</td><td>Open WebUI 網頁</td><td class="new">不用</td></tr>
     </table></div>
-    <p class="note">終端機的工作集中在管理者一個人身上；其他人都從網頁進來。</p>
+    <p class="note">Hermes Agent 裝好後也接進 Open WebUI，設成只有設計的人能用。</p>
   </div>
 </section>
 
-<!-- 4 前後對比 -->
-<section class="slide" data-src="10 月是重置前的共用機（10/23～10/30 累積 74 條踩坑）；11/17 重置後改走官方 GUI">
+<!-- 開始前 -->
+<section class="slide" data-src="NVIDIA Sync、AI Workbench 在 NVIDIA 官網下載">
   <div class="inner">
-    <div class="kicker">前後對比</div>
-    <h2>同一件事：10 月要打指令，11 月點幾下就好</h2>
-    <div class="tablewrap"><table>
-      <tr><th>要做的事</th><th>10 月：照 playbook 手動做</th><th class="new">11 月：官方圖形介面</th></tr>
-      <tr><td><b>開模型</b></td><td>clone repo、pull 映像、在 tmux 跑腳本</td><td class="new">Sync → Models → Start Model</td></tr>
-      <tr><td><b>讓其他工具連模型</b></td><td>自己架 socat 轉送</td><td class="new">Network access 切 LAN，產生 API key</td></tr>
-      <tr><td><b>接 coding agent</b></td><td>手寫 opencode.json</td><td class="new">按 Launch OpenCode</td></tr>
-      <tr><td><b>從 repo 起專案</b></td><td>nvwb-cli 指令列</td><td class="new">Workbench：Clone → Start</td></tr>
-      <tr><td><b>填 API key</b></td><td>終端機 read -s 輸入</td><td class="new">Secrets Manager 網頁表單</td></tr>
-      <tr><td><b>看 GPU 和記憶體</b></td><td>nvidia-smi、free -h</td><td class="new">Resource Monitor</td></tr>
-    </table></div>
-  </div>
-</section>
-
-<!-- 5 全貌 -->
-<section class="slide" data-src="四個工具連到同一個 vLLM 端點，模型只開一份">
-  <div class="inner">
-    <div class="kicker">全貌</div>
-    <h2>一個模型，所有工具共用</h2>
+    <div class="kicker">開始前</div>
+    <h2>先在自己的電腦裝兩個程式</h2>
+    <div class="grid g2" style="margin-bottom:16px">
+      <div class="card"><span class="num">1 · NVIDIA Sync</span><h3>連線和控制台</h3><p>把 Spark 加成裝置後，連線通道、開模型、開工具都從這裡按。</p></div>
+      <div class="card"><span class="num">2 · AI Workbench</span><h3>用 repo 開專案</h3><p>貼一個 GitHub 網址，就把整個環境建在 Spark 上。</p></div>
+    </div>
     <div class="flow">
-      <div class="card"><span class="num">管理者的 Mac</span><h3>NVIDIA Sync</h3><p>自動建好連線通道，把 Spark 上的網頁轉到本機。模型、App、自訂按鈕都在同一個選單。</p></div>
+      <div class="card"><span class="num">你的電腦</span><h3>NVIDIA Sync</h3><p>所有按鈕都在這個選單。</p></div>
       <div class="arrow">→</div>
       <div class="spark">
-        <div class="hub"><h3>Model Launcher：vLLM＋Qwen3.8 27B NVFP4</h3><p><code style="background:rgba(255,255,255,.18);color:#fff">:18765/v1</code> · context 262K · 切 LAN 後用 API key 保護</p></div>
+        <div class="hub"><h3>Model Launcher：開好一個本地模型</h3><p>所有工具共用同一個模型端點</p></div>
         <div class="grid g4">
-          <div class="card"><span class="num">想微調的人</span><h3>OpenCode</h3><p>一鍵開，已接好本地模型</p></div>
-          <div class="card"><span class="num">學員</span><h3>AI Workbench</h3><p>Compose 起本地 embed、rerank、gateway</p></div>
-          <div class="card"><span class="num">一般使用者</span><h3>Open WebUI</h3><p>知識庫、skills、工具</p></div>
-          <div class="card"><span class="num">要 AI 員工的人</span><h3>Hermes Agent</h3><p>背景常駐，接進 Open WebUI</p></div>
+          <div class="card"><h3>OpenCode</h3><p>寫程式的 agent</p></div>
+          <div class="card"><h3>AI Workbench</h3><p>課程與專案</p></div>
+          <div class="card"><h3>Open WebUI</h3><p>給大家的聊天網頁</p></div>
+          <div class="card"><h3>Hermes</h3><p>常駐的 AI 員工</p></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 6 Sync -->
-<section class="slide" data-src="實測 11/17｜紅框＝這一步要看的地方">
+<!-- Sync -->
+<section class="slide" data-src="紅框＝這一步要看的地方">
   <div class="inner">
-    <div class="kicker">STEP 1 · NVIDIA SYNC</div>
+    <div class="kicker">1 · NVIDIA SYNC</div>
     <h2>Sync 選單就是控制台</h2>
-    <div class="grid" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.55fr) minmax(0,1.5fr);align-items:start">
-      <div>
-        <ul>
-          <li><b>Apps</b>：一鍵開 DGX Dashboard、Resource Monitor、AI Workbench、Terminal、VS Code</li>
-          <li><b>Models</b>：直接看到模型狀態和 vLLM 位址</li>
-          <li><b>Custom</b>：任何啟動腳本都能變成按鈕（我們用它開 Open WebUI，見 STEP 7）</li>
-          <li>右圖 Resource Monitor：CPU、統一記憶體、GPU、溫度、功耗</li>
-        </ul>
-      </div>
-      <img class="shot" src="img/sync-tray.webp" alt="NVIDIA Sync 選單，紅框標出 Apps、Models、Custom 三區" loading="lazy">
-      <img class="shot" src="img/monitor.webp" alt="Resource Monitor：CPU、統一記憶體、GPU 使用率與溫度功耗" loading="lazy">
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr);align-items:start;gap:20px">
+      <ul>
+        <li><b>Apps</b>：DGX Dashboard、Resource Monitor、AI Workbench、Terminal、VS Code 一鍵開</li>
+        <li><b>Models</b>：模型狀態和位址</li>
+        <li><b>Custom</b>：把任何啟動腳本變成按鈕</li>
+        <li>右圖 Resource Monitor：CPU、統一記憶體、GPU、溫度、功耗</li>
+      </ul>
+      <img class="shot" src="img/sync-tray.webp" alt="NVIDIA Sync 選單，紅框標出 Apps、Models、Custom" style="max-height:62vh">
+      <img class="shot" src="img/monitor.webp" alt="Resource Monitor 監控畫面">
     </div>
   </div>
 </section>
 
-<!-- 7 Model Launcher -->
-<section class="slide" data-src="實測 11/17：Model Launcher 用的映像是 eugr/spark-vllm（官方文件寫明的組合）">
+<!-- 模型 1 -->
+<section class="slide" data-src="Sync → Settings → Models">
   <div class="inner">
-    <div class="kicker">STEP 2 · MODEL LAUNCHER</div>
-    <h2>開模型：選官方推薦的那張卡，按 Start</h2>
-    <div class="grid" style="grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)">
-      <figure><img class="shot" src="img/launcher-card.webp" alt="Qwen3.8 27B NVFP4 推薦卡，紅框標出 Configure 與 Recommended for 128 GB Spark" loading="lazy">
-        <figcaption><b class="n">①</b>推薦卡標明適合 128 GB Spark。按 <b>Configure</b> 只會下載、不會啟動</figcaption></figure>
-      <figure><img class="shot" src="img/launcher-running.webp" alt="模型 Running，紅框標出狀態與端點" loading="lazy">
-        <figcaption><b class="n">②</b>Start Model 後變成 <b>Running</b>，給出端點 <code>:18765/v1</code></figcaption></figure>
-    </div>
-    <p class="take">不用選映像、不用寫 vLLM 參數。注意：第一次啟動要現場編譯，11/17 從按下 Start 到可用花了約 3 小時。</p>
-  </div>
-</section>
-
-<!-- 8 LAN -->
-<section class="slide" data-src="實測 11/18">
-  <div class="inner">
-    <div class="kicker">STEP 3 · NETWORK ACCESS</div>
-    <h2>讓其他工具連進來：切到 LAN</h2>
-    <div class="grid g12" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start">
-      <div>
-        <p>預設只有本機（Localhost）能用。Workbench、Open WebUI 這些<b>容器</b>要連模型，就把 Network access 切到 <b>LAN</b>。</p>
-        <p>切換後會出現 <b>Generate API Key</b>，用 key 擋住區網上的其他人。</p>
-        <div class="card warn" style="margin-top:14px"><h3>新手坑</h3><p>模型開著時切換會卡在 Switching。正確順序：停模型 → 切 LAN → 再啟動。</p></div>
-      </div>
-      <img class="shot" src="img/launcher-lan.webp" alt="Network access 切到 LAN，紅框標出 LAN 開關與 Generate API Key" loading="lazy">
+    <div class="kicker">2 · 開模型（1/3）</div>
+    <h2>選官方推薦的模型，按 Configure</h2>
+    <div class="grid g2">
+      <figure><img class="shot" src="img/launcher-card.webp" alt="推薦卡，紅框標出 Configure 與 Recommended for 128 GB Spark">
+        <figcaption><b class="n">①</b>Sync → Settings → <b>Models</b>。官方依記憶體推薦模型，按 <b>Configure</b> 下載</figcaption></figure>
+      <figure><img class="shot" src="img/launcher-ready.webp" alt="Your model is ready to launch，紅框標出 Proceed">
+        <figcaption><b class="n">②</b>下載完成後告訴你接下來四步，按 <b>Proceed</b></figcaption></figure>
     </div>
   </div>
 </section>
 
-<!-- 9 OpenCode -->
-<section class="slide" data-src="實測 11/18：Sync 開的 OpenCode 只列出本地模型，讀 /proc 也不會被擋">
+<!-- 模型 2 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">STEP 4 · OPENCODE ＋ 官方 SKILL</div>
+    <div class="kicker">2 · 開模型（2/3）</div>
+    <h2>按 Start Model，等它變成 Running</h2>
+    <div class="grid g2">
+      <figure><img class="shot" src="img/launcher-start.webp" alt="Not Running，紅框標出 Start Model">
+        <figcaption><b class="n">③</b>按 <b>Start Model</b>。第一次啟動要現場編譯，需要一段時間</figcaption></figure>
+      <figure><img class="shot" src="img/launcher-running.webp" alt="Running，紅框標出狀態與端點">
+        <figcaption><b class="n">④</b>變成 <b>Running</b> 後會給出端點 <code>:18765/v1</code>，旁邊就有 Launch OpenCode</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 模型 3 -->
+<section class="slide" data-src="">
+  <div class="inner">
+    <div class="kicker">2 · 開模型（3/3）</div>
+    <h2>要給其他工具用：切到 LAN，產生 key</h2>
+    <div class="grid g2">
+      <figure><img class="shot" src="img/launcher-switching.webp" alt="Switching access to LAN">
+        <figcaption><b class="n">⑤</b>Network access 從 Localhost 切到 <b>LAN</b>。Workbench、Open WebUI 這些容器要連模型都需要這一步</figcaption></figure>
+      <figure><img class="shot" src="img/launcher-lan.webp" alt="紅框標出 LAN 開關與 Generate API Key">
+        <figcaption><b class="n">⑥</b>按 <b>Generate API Key</b>，之後各工具都用這把 key 連模型</figcaption></figure>
+    </div>
+    <div class="card warn" style="margin-top:14px"><p>切換前先停掉模型：停模型 → 切 LAN → 再啟動。模型開著時切換會停在 Switching。</p></div>
+  </div>
+</section>
+
+<!-- OpenCode -->
+<section class="slide" data-src="官方 dgx-spark-skills：github.com/NVIDIA/skills">
+  <div class="inner">
+    <div class="kicker">3 · OPENCODE</div>
     <h2>按 Launch OpenCode，agent 自己查懂這台機器</h2>
     <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
-      <figure><img class="shot" src="img/opencode-prompt.webp" alt="OpenCode 網頁版，紅框標出提問與本地模型" loading="lazy">
-        <figcaption><b class="n">①</b>網頁版直接打開，模型已選好本地的 Qwen3.8 27B。請它「查 CPU、記憶體、GPU 規格，不要修改任何東西」</figcaption></figure>
-      <figure><img class="shot" src="img/opencode-skill.webp" alt="OpenCode 載入 Dgx-Spark-Skills 並執行 identify-spark-system.py" loading="lazy">
-        <figcaption><b class="n">②</b>自動載入官方 <code>dgx-spark-skills</code>，跑官方的硬體辨識腳本</figcaption></figure>
+      <figure><img class="shot" src="img/opencode-prompt.webp" alt="OpenCode 網頁版，紅框標出提問與本地模型">
+        <figcaption><b class="n">①</b>開出來就是網頁版，模型已經選好本地的那一個。可以直接請它「查這台的 CPU、記憶體、GPU 規格，不要修改任何東西」</figcaption></figure>
+      <figure><img class="shot" src="img/opencode-skill.webp" alt="OpenCode 載入 Dgx-Spark-Skills 並執行官方腳本">
+        <figcaption><b class="n">②</b>它會自己載入官方的 <code>dgx-spark-skills</code>，用官方腳本辨識硬體</figcaption></figure>
     </div>
-    <p class="take">官方 skill 讓 agent 認識硬體，不用人先教。OpenCode 的權限和 provider 都寫在設定檔，適合想微調的人。</p>
+    <p class="take">權限、provider 都寫在設定檔裡，適合想自己動手微調的人。</p>
   </div>
 </section>
 
-<!-- 10 Workbench -->
-<section class="slide" data-src="實測 11/17～18｜課程 repo：brevdev/workshop-build-an-agent，本地化版在 chlono17 的 fork（local-spark 分支）">
+<!-- Workbench 1 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">STEP 5 · AI WORKBENCH</div>
-    <h2>從 GitHub repo 到服務跑起來，全在桌面程式裡</h2>
-    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)">
-      <figure><img class="shot" src="img/wb-clone.webp" alt="Clone Project 對話框，紅框標出 Repository URL" loading="lazy">
-        <figcaption><b class="n">①</b>Clone Project：貼上 repo 網址，路徑自動帶好</figcaption></figure>
-      <figure><img class="shot" src="img/wb-compose.webp" alt="Compose 三個本地服務 Running" loading="lazy">
-        <figcaption><b class="n">②</b>Compose 按 Start：embed、rerank、gateway 三個本地服務都是 Running</figcaption></figure>
-    </div>
-    <div class="card warn" style="margin-top:14px"><h3>先裝 Workbench，再開模型</h3><p>Workbench 安裝程式會重啟 Docker，正在跑的模型容器會被停掉（11/17 實際發生）。第一次建置課程環境約 1 小時 50 分鐘。</p></div>
-  </div>
-</section>
-
-<!-- 11 課程 -->
-<section class="slide" data-src="實測 11/18">
-  <div class="inner">
-    <div class="kicker">STEP 6 · 學員的課程環境</div>
-    <h2>學員只看到網頁：課程、表單、筆記本</h2>
-    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)">
-      <figure><img class="shot" src="img/wb-launcher.webp" alt="JupyterLab 啟動器，紅框標出課程模組與工具按鈕" loading="lazy">
-        <figcaption><b class="n">①</b>啟動器列出 7 個課程模組，以及 Secrets Manager、Workshop Health 按鈕</figcaption></figure>
-      <figure><img class="shot" src="img/wb-secrets.webp" alt="Secrets Manager 表單，紅框標出 key 欄位" loading="lazy">
-        <figcaption><b class="n">②</b>Secrets Manager：在表單填 key，不必進終端機</figcaption></figure>
-    </div>
-    <p class="take">本地化後只需要 Spark Model Key 一把；Workshop Health 5/5 通過，學員從空白筆記本寫出工具呼叫迴圈。</p>
-  </div>
-</section>
-
-<!-- 12 Open WebUI -->
-<section class="slide" data-src="實測 11/18｜Open WebUI 0.13.4">
-  <div class="inner">
-    <div class="kicker">STEP 7 · OPEN WEBUI</div>
-    <h2>給全組人的入口：一個按鈕開出聊天網頁</h2>
+    <div class="kicker">4 · AI WORKBENCH（1/4）</div>
+    <h2>選 Spark，貼上 repo 網址</h2>
     <div class="grid g2">
-      <figure><img class="shot" src="img/owui-custom.webp" alt="Sync 的 Add Custom，紅框標出名稱、埠與啟動腳本" loading="lazy">
-        <figcaption><b class="n">①</b>Sync → Custom → Add New：名稱 Open WebUI、埠 12000、貼上啟動腳本（下一頁），只要做一次</figcaption></figure>
-      <figure><img class="shot" src="img/owui-conn.webp" alt="Open WebUI 新增連線，紅框標出 host.docker.internal:18765/v1" loading="lazy">
-        <figcaption><b class="n">②</b>Admin Settings → Connections 填 <code>http://host.docker.internal:18765/v1</code> 和 LAN key</figcaption></figure>
+      <figure><img class="shot" src="img/wb-locations.webp" alt="Locations Manager，紅框標出 Spark 位置">
+        <figcaption><b class="n">①</b>打開 AI Workbench，在 Locations Manager 點 Spark 那一張卡片</figcaption></figure>
+      <figure><img class="shot" src="img/wb-clone.webp" alt="Clone Project，紅框標出 Repository URL">
+        <figcaption><b class="n">②</b><b>Clone Project</b>：貼上 GitHub 網址，路徑會自動帶好</figcaption></figure>
     </div>
-    <p class="take">再加上知識庫、官方 dgx-spark-skills 和庫存工具，「IT 小幫手」測試 5/5。記得關掉預設的 api.openai.com 連線。</p>
+    <div class="card warn" style="margin-top:14px"><p>先裝 AI Workbench，再開模型。Workbench 安裝時會重啟 Docker，正在跑的容器（包括模型）會被停掉。</p></div>
   </div>
 </section>
 
-<!-- 13 程式：Open WebUI 腳本 -->
-<section class="slide" data-src="官方 playbook nvidia/open-webui 的 Step 4 腳本，改三處">
+<!-- Workbench 2 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">程式 1 · OPEN WEBUI 一鍵啟動腳本</div>
+    <div class="kicker">4 · AI WORKBENCH（2/4）</div>
+    <h2>確認掛載，按 Start 把服務開起來</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)">
+      <figure><img class="shot" src="img/wb-hostmount.webp" alt="Host Mount Configuration Required，紅框標出 Continue">
+        <figcaption><b class="n">③</b>第一次開專案會要你確認要掛載的資料夾，照預設按 <b>Continue</b></figcaption></figure>
+      <figure><img class="shot" src="img/wb-compose.webp" alt="Compose 服務都是 Running，紅框標出服務清單">
+        <figcaption><b class="n">④</b>專案裡寫好的服務在 <b>Compose</b> 按 Start，全部顯示 Running 就好了</figcaption></figure>
+    </div>
+    <div class="card warn" style="margin-top:14px"><p>建置進度在介面上有時會停住不動，實際上還在跑。要確認可以看 log 檔（見「還要打的指令」那頁）。</p></div>
+  </div>
+</section>
+
+<!-- Workbench 3 -->
+<section class="slide" data-src="">
+  <div class="inner">
+    <div class="kicker">4 · AI WORKBENCH（3/4）</div>
+    <h2>學員打開就是課程，key 用表單填</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+      <figure><img class="shot" src="img/wb-launcher.webp" alt="JupyterLab 啟動器，紅框標出課程模組與工具">
+        <figcaption><b class="n">⑤</b>從 Applications 開 JupyterLab，啟動器上就有課程模組、Secrets Manager、Workshop Health</figcaption></figure>
+      <figure><img class="shot" src="img/wb-secrets-local.webp" alt="Secrets Manager，紅框標出 Spark Model Key" style="max-height:52vh">
+        <figcaption><b class="n">⑥</b><b>Secrets Manager</b>：把開模型時產生的 key 貼進表單，不用進終端機</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Workbench 4 -->
+<section class="slide" data-src="課程範本：brevdev/workshop-build-an-agent">
+  <div class="inner">
+    <div class="kicker">4 · AI WORKBENCH（4/4）</div>
+    <h2>檢查一次，就可以開始上課</h2>
+    <div class="grid g2">
+      <figure><img class="shot" src="img/wb-health.webp" alt="Workshop Health，紅框標出 Run endpoint checks 與結果">
+        <figcaption><b class="n">⑦</b><b>Workshop Health</b> → Run endpoint checks，確認模型都連得到</figcaption></figure>
+      <figure><img class="shot" src="img/wb-module.webp" alt="第一單元課程頁">
+        <figcaption><b class="n">⑧</b>打開第一單元，學員照課文在筆記本裡寫 agent</figcaption></figure>
+    </div>
+    <p class="take">整個環境寫在 repo 裡：換一台 Spark、換一批學員，Clone 同一個網址就是同一套環境。這是我覺得它最適合教育訓練的原因。</p>
+  </div>
+</section>
+
+<!-- Open WebUI 1 -->
+<section class="slide" data-src="官方 playbook：nvidia/open-webui（dgx-spark-playbooks）">
+  <div class="inner">
+    <div class="kicker">5 · OPEN WEBUI（1/4）</div>
+    <h2>把官方啟動腳本變成 Sync 的一個按鈕</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
+      <figure><img class="shot" src="img/owui-custom.webp" alt="Sync 的 Add Custom，紅框標出名稱、埠與啟動腳本">
+        <figcaption><b class="n">①</b>Sync → Custom → <b>Add New</b>：名稱、埠 12000、貼上啟動腳本（下一頁）。只要做一次，之後按一下就開</figcaption></figure>
+      <figure><img class="shot" src="img/owui-admin.webp" alt="Get started with Open WebUI，建立管理員帳號">
+        <figcaption><b class="n">②</b>第一次打開會要你建立<b>管理員帳號</b>，其他人的帳號之後由管理員在網頁上開</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 程式 1 -->
+<section class="slide" data-src="官方 playbook nvidia/open-webui 的啟動腳本，改了三處">
+  <div class="inner">
+    <div class="kicker">程式 1 · OPEN WEBUI 啟動腳本</div>
     <h2>貼進 Sync Custom 的那段 bash</h2>
     <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start">
       <div>
-        <p>來自 NVIDIA 官方 playbook，我改了三處：</p>
+        <p>以官方 playbook 的腳本為基礎，改了三處：</p>
         <ul>
-          <li>映像用 <code>open-webui:main</code>，不含 Ollama，直接用 Sync 已經在跑的 27B</li>
-          <li>不加 <code>--gpus=all</code>，GPU 留給 vLLM</li>
-          <li>加 <code>--add-host host.docker.internal:host-gateway</code>，容器才連得到主機的 :18765</li>
+          <li>映像用 <code>open-webui:main</code>，不含 Ollama，直接用 Model Launcher 開好的模型</li>
+          <li>不加 <code>--gpus=all</code>，GPU 留給模型</li>
+          <li>加 <code>--add-host host.docker.internal:host-gateway</code>，容器才連得到主機上的模型</li>
         </ul>
-        <p class="note">模型網址和 key 不寫進腳本，第一次開啟後在網頁填。</p>
+        <p class="note">模型位址和 key 不寫進腳本，打開網頁後再填。</p>
         <p><a class="dl" href="scripts/open-webui-launch.sh" download>下載完整腳本</a></p>
       </div>
       <div class="code"><div class="bar"><span>open-webui-launch.sh（重點段落）</span><button class="copy">複製</button></div><pre><span class="c"># 已經在跑：什麼都不做；停過：重新啟動；第一次：建立容器</span>
@@ -335,36 +360,94 @@ fi
 <span class="c"># 讓 Sync 一直看到這個程式在跑；按 Sync 的 × 時停掉容器</span>
 while :; do sleep 86400; done</pre></div>
     </div>
-    <p class="note">回滾：Sync 裡按 × 會停掉容器，資料留在 volume「open-webui」。</p>
+    <p class="note">要停掉：Sync 裡按 Open WebUI 旁邊的 ×。對話紀錄留在 volume「open-webui」，下次打開還在。</p>
   </div>
 </section>
 
-<!-- 14 Hermes 畫面 -->
-<section class="slide" data-src="實測 11/19｜Hermes Agent v0.23.2">
+<!-- Open WebUI 2 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">STEP 8 · HERMES AGENT</div>
-    <h2>最好上手的 AI 員工，但安裝還在終端機</h2>
-    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start">
+    <div class="kicker">5 · OPEN WEBUI（2/4）</div>
+    <h2>關掉預設的雲端連線，接上本地模型</h2>
+    <figure style="margin-bottom:14px"><img class="shot" src="img/owui-default-conn.webp" alt="Connections 預設有 api.openai.com，紅框標出">
+      <figcaption><b class="n">③</b>Admin Settings → <b>Connections</b>：預設有一條 <code>api.openai.com</code>，把它關掉，資料就不會往外送</figcaption></figure>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <figure><img class="shot" src="img/owui-conn.webp" alt="Add Connection，紅框標出 host.docker.internal:18765/v1" style="max-height:32vh">
+        <figcaption><b class="n">④</b>按 ＋ 新增：網址 <code>http://host.docker.internal:18765/v1</code>，key 貼開模型時產生的那把</figcaption></figure>
+      <figure><img class="shot" src="img/owui-rename.webp" alt="模型改名為 Qwen3.8 27B（本機 Spark）" style="max-height:32vh">
+        <figcaption><b class="n">⑤</b>Workspace → Models 幫模型改個大家看得懂的名字，加一段系統提示（例如「你在本機 Spark 上，請用繁體中文、附上來源」）</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Open WebUI 3 -->
+<section class="slide" data-src="dgx-spark-skills 來自 github.com/NVIDIA/skills">
+  <div class="inner">
+    <div class="kicker">5 · OPEN WEBUI（3/4）</div>
+    <h2>放進知識庫和官方 skill</h2>
+    <div class="grid g2" style="align-items:start">
+      <figure><img class="shot" src="img/owui-knowledge.webp" alt="Workspace → Knowledge，兩個知識庫">
+        <figcaption><b class="n">⑥</b>Workspace → <b>Knowledge</b> → Create，把文件拖進去。這裡放了官方的 Spark 說明文件，和一份部門 IT 規定</figcaption></figure>
+      <figure><img class="shot" src="img/owui-skill-pick.webp" alt="輸入 $ 叫出 dgx-spark-skills">
+        <figcaption><b class="n">⑦</b>Workspace → <b>Skills</b> 匯入官方 <code>dgx-spark-skills</code>。聊天時打 <code>$</code> 就能選它</figcaption></figure>
+    </div>
+    <figure style="margin-top:14px"><img class="shot" src="img/owui-skill-answer.webp" alt="模型依官方 skill 回答，並用選項追問">
+      <figcaption><b class="n">⑧</b>問「Sync 連不上怎麼排查」，它會照官方的排查流程回答，最後用選項追問你的狀況</figcaption></figure>
+  </div>
+</section>
+
+<!-- Open WebUI 4：IT 小幫手 -->
+<section class="slide" data-src="知識庫、Tools、Skills、Models 都是 Open WebUI 內建功能">
+  <div class="inner">
+    <div class="kicker">5 · OPEN WEBUI（4/4）· 一個人設計，大家使用</div>
+    <h2>例子：組一個部門用的「IT 小幫手」</h2>
+    <div class="grid g12" style="grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);align-items:start">
       <div>
-        <p>裝好後在背景常駐、開機自動啟動，還能接進 Open WebUI（設成管理員專用模型）。對新手來說，<b>Hermes 比 OpenCode 好操作</b>。</p>
-        <p>安裝精靈是文字介面，紅框是兩個一定要改的地方：</p>
+        <p>設計的人在 Workspace 裡把四樣東西綁在一個模型上：</p>
         <ul>
-          <li>Provider：預設是雲端的 Nous Portal，要選 <b>Custom endpoint</b>，填 <code>http://localhost:18765/v1</code></li>
-          <li>Terminal backend 選 <b>Docker</b>，指令在隔離容器裡跑</li>
+          <li><b>知識庫</b>：部門的 IT 規定（VPN、忘記密碼、設備申請）</li>
+          <li><b>工具</b>：一支查設備庫存的小程式</li>
+          <li><b>Skill</b>：規則，例如「數字一律查工具，查不到就照實說」</li>
+          <li><b>模型</b>：取名「IT 小幫手」</li>
         </ul>
+        <p>同事打開網頁、選 IT 小幫手、直接問就好，不用知道後面怎麼接的。</p>
       </div>
-      <div class="grid">
-        <img class="shot" src="img/hermes-provider.webp" alt="Hermes 精靈：紅框標出 Nous Portal 預設說明與本地 API base URL" loading="lazy">
-        <img class="shot" src="img/hermes-backend.webp" alt="Hermes 精靈：紅框標出 Docker/Podman terminal backend" loading="lazy">
+      <div class="grid g2" style="align-items:start">
+        <img class="shot" src="img/it-new.webp" alt="IT 小幫手的新對話畫面">
+        <img class="shot" src="img/it-menu.webp" alt="對話框的 ＋ 選單，紅框標出 Tools 與 Skills">
+        <img class="shot" src="img/it-dock.webp" alt="問擴充座可以借嗎，它查庫存工具回答">
+        <img class="shot" src="img/it-password.webp" alt="問忘記密碼，它從知識庫找文件回答並附來源">
       </div>
     </div>
   </div>
 </section>
 
-<!-- 15 程式：Hermes -->
-<section class="slide" data-src="Hermes 官方文件（API server）、Open WebUI 官方文件（connect an agent）；實測 11/19">
+<!-- Hermes 1 -->
+<section class="slide" data-src="Hermes Agent 官方安裝程式與設定精靈">
   <div class="inner">
-    <div class="kicker">程式 2 · HERMES 安裝並接上 OPEN WEBUI</div>
+    <div class="kicker">6 · HERMES AGENT（1/3）</div>
+    <h2>裝起來最省事的 AI 員工，安裝在終端機</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start">
+      <div>
+        <p>裝好後在背景常駐、開機自動啟動，還能接進 Open WebUI。用起來比 OpenCode 好上手。</p>
+        <p>安裝精靈是文字介面，一步一步問。紅框是兩個要改的地方：</p>
+        <ul>
+          <li><b>Provider</b>：預設停在雲端的 Nous Portal，要選 <b>Custom endpoint</b>，填 <code>http://localhost:18765/v1</code></li>
+          <li><b>Terminal backend</b> 選 <b>Docker</b>，agent 下的指令都在隔離容器裡跑</li>
+        </ul>
+      </div>
+      <div class="grid">
+        <img class="shot" src="img/hermes-provider.webp" alt="Hermes 精靈：紅框標出 Nous Portal 預設與本地 API base URL">
+        <img class="shot" src="img/hermes-backend.webp" alt="Hermes 精靈：紅框標出 Docker/Podman">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 程式 2 -->
+<section class="slide" data-src="Hermes 官方文件（API server）、Open WebUI 官方文件（Connect an agent）">
+  <div class="inner">
+    <div class="kicker">程式 2 · HERMES</div>
     <h2>四行指令：安裝、開 API、重啟、取 key</h2>
     <div class="code"><div class="bar"><span>在 Spark 的終端機執行（Sync → Terminal）</span><button class="copy">複製</button></div><pre><span class="c"># 1. 官方安裝程式；跑完進入設定精靈（選項見上一頁）</span>
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
@@ -378,17 +461,48 @@ systemctl --user restart hermes-gateway
 <span class="c"># 4. 取出 key，貼到 Open WebUI 的 Connections（不要截圖、不要貼進聊天）</span>
 grep '^API_SERVER_KEY=' ~/.hermes/.env | cut -d= -f2</pre></div>
     <div class="grid g2">
-      <div class="card"><h3>Open WebUI 這邊</h3><p>Connections 新增 <code>http://host.docker.internal:8642/v1</code>；模型設成 Private（Hermes 能在 Spark 上下指令）。網頁聊天要<b>關掉這個模型的內建工具</b>，否則出現 <code>No user message found</code>。</p></div>
-      <div class="card"><h3>回滾</h3><p><code>systemctl --user disable --now hermes-gateway</code>；API 設定用 <code>~/.hermes/.env.bak-時間</code> 蓋回去。</p><p><a class="dl" href="scripts/hermes-api-server-setup.sh" download>下載 hermes-api-server-setup.sh</a></p></div>
+      <div class="card"><h3>要停掉</h3><p><code>systemctl --user disable --now hermes-gateway</code>；API 設定用 <code>~/.hermes/.env.bak-時間</code> 蓋回去。</p></div>
+      <div class="card"><h3>腳本</h3><p>第 2 步的腳本在這裡下載。</p><p><a class="dl" href="scripts/hermes-api-server-setup.sh" download>下載 hermes-api-server-setup.sh</a></p></div>
     </div>
   </div>
 </section>
 
-<!-- 16 程式：管理者指令 -->
-<section class="slide" data-src="實測 11/17～19 的指令紀錄（帳號名稱改成 $USER）">
+<!-- Hermes 2 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">程式 3 · 管理者還要打的指令</div>
-    <h2>終端機還少不了的地方</h2>
+    <div class="kicker">6 · HERMES AGENT（2/3）</div>
+    <h2>接進 Open WebUI，設成只有自己能用</h2>
+    <div class="grid g3" style="align-items:start">
+      <figure><img class="shot" src="img/hermes-addconn.webp" alt="Add Connection，網址 host.docker.internal:8642/v1">
+        <figcaption><b class="n">①</b>Connections 新增 <code>http://host.docker.internal:8642/v1</code>，貼上剛取出的 key</figcaption></figure>
+      <figure><img class="shot" src="img/hermes-verified.webp" alt="Server connection verified">
+        <figcaption><b class="n">②</b>出現 <b>Server connection verified</b> 就連上了</figcaption></figure>
+      <figure><img class="shot" src="img/hermes-private.webp" alt="Hermes Agent（管理員專用），Access Control 設為 Private">
+        <figcaption><b class="n">③</b>模型改名「Hermes Agent（管理員專用）」，存取權設 <b>Private</b>，因為它能在 Spark 上下指令</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Hermes 3 -->
+<section class="slide" data-src="">
+  <div class="inner">
+    <div class="kicker">6 · HERMES AGENT（3/3）</div>
+    <h2>在網頁裡交代它做事</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start">
+      <div>
+        <p>接好之後，在 Open WebUI 選 Hermes 就能交代它做事。右圖是請它「只讀不改」地查看所在環境：它回報自己在 Docker 容器裡執行，看不到主機的檔案。</p>
+        <div class="card warn" style="margin-top:14px"><p>這個模型要在 Open WebUI 裡<b>關掉內建工具</b>（Workspace → Models → Builtin Tools）。Hermes 有自己的工具，兩邊疊在一起會出現 <code>No user message found</code>。</p></div>
+      </div>
+      <img class="shot" src="img/hermes-terminal.webp" alt="Hermes 回報在 Docker 容器內執行，紅框標出結果" style="max-height:64vh">
+    </div>
+  </div>
+</section>
+
+<!-- 程式 3 -->
+<section class="slide" data-src="帳號名稱用 $USER 表示">
+  <div class="inner">
+    <div class="kicker">程式 3 · 還要打的指令</div>
+    <h2>設計的人還是會用到的終端機指令</h2>
     <div class="grid g2" style="align-items:start">
       <div class="code"><div class="bar"><span><span class="tag ro">唯讀</span>檢查狀態</span><button class="copy">複製</button></div><pre><span class="c"># 帳號在不在 docker 群組</span>
 id | grep -o docker
@@ -396,93 +510,58 @@ id | grep -o docker
 docker ps -a --format '{{.Names}}\t{{.Status}}'
 <span class="c"># 模型端點有沒有回應（Localhost 模式）</span>
 curl -s http://127.0.0.1:18765/v1/models
-<span class="c"># 看 vLLM 的 log（容器名稱用上一行查）</span>
+<span class="c"># 看模型的 log（容器名稱用上上一行查）</span>
 docker logs --tail 30 &lt;容器名稱&gt;
 <span class="c"># Workbench 介面的建置進度不動時，看真正的進度</span>
 tail -c 400 ~/.nvwb/project-runtime-info/&lt;專案&gt;/build-output.*</pre></div>
       <div class="code"><div class="bar"><span><span class="tag rw">會改變狀態</span>權限</span><button class="copy">複製</button></div><pre><span class="c"># 加入 docker 群組（登出再登入才生效）</span>
-<span class="c"># 回滾：sudo gpasswd -d "$USER" docker</span>
+<span class="c"># 復原：sudo gpasswd -d "$USER" docker</span>
 sudo usermod -aG docker "$USER"
 
-<span class="c"># 背景服務（例如 Hermes）還是拿不到新群組時：</span>
-<span class="c"># 重啟這個帳號的 systemd 使用者服務</span>
-<span class="c"># 11/19 實測：vLLM 和其他容器不受影響</span>
+<span class="c"># 背景服務（例如 Hermes）還是拿不到新群組時，</span>
+<span class="c"># 重啟這個帳號的使用者服務（不影響其他容器）</span>
 sudo systemctl restart "user@$(id -u).service"</pre></div>
     </div>
-    <p class="note">為什麼要加群組：從 SSH 設定檔帶進 Sync 的裝置，沒有跳出 Configure Docker Group（推斷，待驗證），帳號一開始不能用 docker。</p>
+    <p class="note">如果 Spark 是從 SSH 設定加進 Sync 的，帳號一開始可能不在 docker 群組，要用右邊第一行補上。</p>
   </div>
 </section>
 
-<!-- 17 坑 -->
-<section class="slide" data-src="全部來自 11/17～11/19 的實測紀錄">
+<!-- 注意事項 -->
+<section class="slide" data-src="">
   <div class="inner">
-    <div class="kicker">新手的坑</div>
-    <h2>GUI 也會卡住的六個地方</h2>
+    <div class="kicker">注意事項</div>
+    <h2>操作時要留意的地方</h2>
     <div class="grid g3">
-      <div class="card"><span class="num">01</span><h3>先裝 Workbench，再開模型</h3><p>Workbench 安裝會重啟 Docker，正在跑的容器全部停掉。</p></div>
-      <div class="card"><span class="num">02</span><h3>切 LAN 前先停模型</h3><p>停模型 → 切 LAN → 再啟動，否則卡在 Switching。</p></div>
-      <div class="card"><span class="num">03</span><h3>Workbench 記得舊 profile</h3><p>改過 Compose profile 後會 ERROR：清空 Profiles 再按 Start。</p></div>
-      <div class="card"><span class="num">04</span><h3>精靈預設選雲端</h3><p>Hermes 的 provider 清單停在 Nous Portal，一路按 Enter 就上雲。</p></div>
-      <div class="card"><span class="num">05</span><h3>對話框點外面就關</h3><p>Open WebUI 的設定視窗點到外面會關掉，填一半的內容消失。</p></div>
-      <div class="card"><span class="num">06</span><h3>剪貼簿裡是舊的 key</h3><p>LAN key 和 Hermes key 一樣長，貼錯會出現 Invalid key。等複製指令跑完再貼。</p></div>
+      <div class="card"><h3>先裝 Workbench，再開模型</h3><p>Workbench 安裝時會重啟 Docker，正在跑的容器都會停掉。</p></div>
+      <div class="card"><h3>切 LAN 前先停模型</h3><p>停模型 → 切 LAN → 再啟動。</p></div>
+      <div class="card"><h3>改過 Compose profile</h3><p>Workbench 會記住舊的設定而出錯，把 Profiles 清空再按 Start。</p></div>
+      <div class="card"><h3>精靈的預設值</h3><p>Hermes 的 provider 清單預設是雲端服務，要自己選 Custom endpoint。</p></div>
+      <div class="card"><h3>Open WebUI 的對話框</h3><p>設定視窗點到外面會關掉，填一半的內容不會保留。</p></div>
+      <div class="card"><h3>貼 key 前確認剪貼簿</h3><p>模型的 key 和 Hermes 的 key 一樣長，貼錯會顯示 Invalid key。</p></div>
+      <div class="card"><h3>中文文件的知識庫</h3><p>Open WebUI 預設的 embedding 不擅長中文，中文文件多時建議換成多語 embedding。</p></div>
+      <div class="card"><h3>記憶體</h3><p>模型會預留大部分統一記憶體，同時再開其他大型服務前先看 Resource Monitor。</p></div>
+      <div class="card"><h3>Hermes 的權限</h3><p>它能在 Spark 上下指令，接進 Open WebUI 時設成 Private。</p></div>
     </div>
   </div>
 </section>
 
-<!-- 18 給廠商 -->
-<section class="slide" data-src="左欄為實測；右欄為我的判斷">
-  <div class="inner">
-    <div class="kicker">給廠商</div>
-    <h2>還沒解決的問題，和可以再做好的地方</h2>
-    <div class="grid g2" style="align-items:start">
-      <div class="card"><span class="num">還沒解決（實測）</span>
-        <ul>
-          <li>Open WebUI 預設 embedding（all-MiniLM-L6-v2）分不出中文語意</li>
-          <li>第一次啟動模型要現場編譯，約 3 小時</li>
-          <li>Workbench 介面的建置進度會停住不更新，要看 log 檔</li>
-          <li>Hermes 簡單問題要 20 秒～3 分鐘，多半花在推理</li>
-          <li>vLLM 預留大部分統一記憶體，系統記憶體壓力顯示 critical</li>
-        </ul>
-      </div>
-      <div class="card soft"><span class="num">建議（我的判斷）</span>
-        <ul>
-          <li>Hermes 安裝做成 Sync 的一鍵 App，精靈預設接 Model Launcher</li>
-          <li>Open WebUI 做成 Sync 內建 App，自動帶入模型位址和 key</li>
-          <li>中文環境預設改用多語 embedding（如 Qwen3-Embedding、bge-m3）</li>
-          <li>Workbench 安裝前提示「會重啟 Docker」；Sync 新增裝置時一定檢查 docker 群組</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 19 結論 -->
-<section class="slide cover" data-src="">
-  <div class="inner">
-    <div class="rule"></div>
-    <div class="kicker">結論</div>
-    <h1 style="font-size:clamp(30px,4.4vw,54px)">官方工具讓大部分操作變成點按鈕，<br>終端機留給管理者</h1>
-    <p class="lead">使用者和學員不用碰終端機；管理者仍然要會 docker 等基本指令。</p>
-  </div>
-</section>
-
-<!-- 20 參考資料 -->
+<!-- 參考資料 -->
 <section class="slide" data-src="">
   <div class="inner">
     <div class="kicker">參考資料</div>
-    <h2>來源與檔案</h2>
+    <h2>官方資源與檔案</h2>
     <ol>
-      <li><a href="https://github.com/NVIDIA/dgx-spark-playbooks">NVIDIA dgx-spark-playbooks</a>（open-webui、hermes-agent 等 playbook）</li>
-      <li><a href="https://github.com/NVIDIA/skills">NVIDIA skills</a>（dgx-spark-skills）</li>
+      <li><a href="https://github.com/NVIDIA/dgx-spark-playbooks">NVIDIA dgx-spark-playbooks</a>：open-webui、hermes-agent 等官方 playbook</li>
+      <li><a href="https://github.com/NVIDIA/skills">NVIDIA skills</a>：dgx-spark-skills</li>
+      <li><a href="https://github.com/brevdev/workshop-build-an-agent">brevdev/workshop-build-an-agent</a>：AI Workbench 課程範本</li>
       <li>Hermes Agent 官方文件：API server；Open WebUI 官方文件：Connect an agent（Hermes）</li>
-      <li><a href="https://github.com/brevdev/workshop-build-an-agent">brevdev/workshop-build-an-agent</a>（課程原版）</li>
-      <li>作者本人 2026-10-23～11-19 的實作紀錄與截圖（帳號路徑已模糊處理）</li>
     </ol>
-    <p class="note">腳本：<a href="scripts/open-webui-launch.sh">open-webui-launch.sh</a>、<a href="scripts/hermes-api-server-setup.sh">hermes-api-server-setup.sh</a></p>
+    <p class="note">本頁腳本：<a href="scripts/open-webui-launch.sh">open-webui-launch.sh</a>、<a href="scripts/hermes-api-server-setup.sh">hermes-api-server-setup.sh</a>。截圖中的帳號名稱已模糊處理。</p>
   </div>
 </section>
 
 </main>
+
 <div class="src" id="src"></div>
 <nav class="nav" aria-label="翻頁">
   <button id="prev" aria-label="上一頁">←</button>
@@ -529,6 +608,11 @@ sudo systemctl restart "user@$(id -u).service"</pre></div>
     });
   });
 
+  // 網址後面改 #頁碼 也能直接跳頁
+  window.addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (Number.isFinite(n) && n - 1 !== cur) show(n - 1);
+  });
   const start = parseInt(location.hash.slice(1), 10);
   show(Number.isFinite(start) ? start - 1 : 0);
 </script>
